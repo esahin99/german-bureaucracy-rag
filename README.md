@@ -20,6 +20,14 @@ Asking *"How long do I have to register my address after moving?"* in the Stream
 One question like this costs about $0.04 in API usage with the default settings.
 
 <details>
+<summary>See the full answer (all 13 cited sources)</summary>
+
+![Sources 4 to 10](docs/images/sources-2.png)
+![Sources 10 to 13](docs/images/sources-3.png)
+
+</details>
+
+<details>
 <summary>Start screen</summary>
 
 ![Start screen with example questions](docs/images/home.png)
