@@ -18,15 +18,23 @@ sources:
     title: "Make it in Germany: Skilled Immigration Act"
     url: https://www.make-it-in-germany.com/en/visa/kinds-of-visa/work/skilled-immigration-act/
     topic: visa
-  - file: berlin-anmeldung.html
-    title: "Service Berlin: Anmeldung einer Wohnung"
-    url: https://service.berlin.de/dienstleistung/120686/
+  - file: mig-address-registration.html
+    title: "Make it in Germany: Housing and registration"
+    url: https://www.make-it-in-germany.com/en/living-in-germany/housing-mobility/housing-registration
     topic: anmeldung
-  - file: germany-info-taxes.html
-    title: "German Missions in the US: Taxes"
-    url: https://www.germany.info/us-en/service/09-taxes
+  - file: munich-registration.html
+    title: "City of Munich: Registration of residence"
+    url: https://stadt.muenchen.de/service/en-GB/info/registration-of-residence/10424740/n0/
+    topic: anmeldung
+  - file: mig-salary-tax.html
+    title: "Make it in Germany: Work, salary and social security"
+    url: https://www.make-it-in-germany.com/en/working-in-germany/job-search-application/work-salary-social-security
     topic: tax
-  - file: bremen-tax-number.html
-    title: "Service Bremen: Allocation of a tax number"
-    url: https://service.bremen.de/dienstleistungen/allocation-of-tax-number-145566
+  - file: bzst-tax-id-faq.html
+    title: "Federal Central Tax Office (BZSt): Tax ID FAQ"
+    url: https://www.bzst.de/EN/Private_individuals/Tax_identification_number/FAQ/faq_tin_node.html
+    topic: tax
+  - file: mig-starting-business.html
+    title: "Make it in Germany: 5 steps for starting a business"
+    url: https://www.make-it-in-germany.com/en/working-in-germany/starting-business/steps
     topic: tax

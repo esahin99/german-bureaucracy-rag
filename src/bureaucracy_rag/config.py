@@ -5,6 +5,11 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
+from dotenv import load_dotenv
+
+# Read ANTHROPIC_API_KEY and the settings below from a .env file in the working directory.
+load_dotenv()
+
 
 def _env(name: str, default: str) -> str:
     return os.environ.get(name, default)

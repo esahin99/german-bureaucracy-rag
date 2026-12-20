@@ -1,8 +1,15 @@
-"""Streamlit demo. Run with: streamlit run app/streamlit_app.py"""
+"""Streamlit demo. Run with: python -m streamlit run app/streamlit_app.py"""
 
+import sys
+from pathlib import Path
+
+import anthropic
 import streamlit as st
 
-from bureaucracy_rag.pipeline import RagPipeline
+# Make the package importable even if it wasn't installed with `pip install -e .`
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from bureaucracy_rag.pipeline import RagPipeline  # noqa: E402
 
 st.set_page_config(page_title="German Bureaucracy Assistant", page_icon="🇩🇪")
 st.title("German Bureaucracy Assistant")
@@ -27,14 +34,18 @@ examples = [
     "Vergi numarası (Steuer-ID) nasıl alınır?",
 ]
 cols = st.columns(len(examples))
-for col, ex in zip(cols, examples):
+for col, ex in zip(cols, examples, strict=True):
     if col.button(ex, use_container_width=True):
         st.session_state["q"] = ex
 
 question = st.text_input("Your question", key="q")
 if question:
     with st.spinner("Searching official documents..."):
-        answer = pipe.ask(question)
+        try:
+            answer = pipe.ask(question)
+        except anthropic.APIError as exc:  # show API errors (bad key, no credit) in the page
+            st.error(f"Couldn't get an answer: {exc}")
+            st.stop()
     st.markdown(answer.text)
     if answer.citations:
         st.subheader("Sources")

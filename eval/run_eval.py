@@ -52,7 +52,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--questions", type=Path, default=HERE / "questions.jsonl")
     parser.add_argument("-k", type=int, default=6)
-    parser.add_argument("--answers", action="store_true", help="Also generate answers (costs API calls)")
+    parser.add_argument(
+        "--answers", action="store_true", help="Also generate answers (costs API calls)"
+    )
     args = parser.parse_args()
 
     pipe = RagPipeline.from_settings()

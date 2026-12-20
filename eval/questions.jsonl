@@ -3,10 +3,10 @@
 {"id": "visa-03", "lang": "tr", "question": "Mavi Kart ile ne zaman kalıcı oturum izni alabilirim?", "expected_sources": ["eu-blue-card.html", "eu-blue-card-faq.pdf", "bamf-blue-card.html"]}
 {"id": "visa-04", "lang": "tr", "question": "Mavi Kart sahibi olarak ailemi Almanya'ya getirebilir miyim?", "expected_sources": ["eu-blue-card.html", "eu-blue-card-faq.pdf", "bamf-blue-card.html"]}
 {"id": "visa-05", "lang": "en", "question": "What changed with the new Skilled Immigration Act?", "expected_sources": ["skilled-immigration-act.html"]}
-{"id": "anm-01", "lang": "en", "question": "How many days do I have to register my address after moving into a flat in Berlin?", "expected_sources": ["berlin-anmeldung.html"]}
-{"id": "anm-02", "lang": "en", "question": "Which documents do I need to bring for the Anmeldung appointment?", "expected_sources": ["berlin-anmeldung.html"]}
-{"id": "anm-03", "lang": "tr", "question": "Berlin'de adres kaydı (Anmeldung) için hangi belgeler gerekli?", "expected_sources": ["berlin-anmeldung.html"]}
-{"id": "anm-04", "lang": "tr", "question": "Ev sahibinden alınan Wohnungsgeberbestätigung nedir?", "expected_sources": ["berlin-anmeldung.html"]}
-{"id": "tax-01", "lang": "en", "question": "How do I get a tax number from the Finanzamt?", "expected_sources": ["bremen-tax-number.html", "germany-info-taxes.html"]}
-{"id": "tax-02", "lang": "tr", "question": "Almanya'da yaşamıyorsam yine de vergi beyannamesi vermem gerekir mi?", "expected_sources": ["germany-info-taxes.html"]}
-{"id": "tax-03", "lang": "en", "question": "Do I need a tax number if I start working as a freelancer?", "expected_sources": ["bremen-tax-number.html", "germany-info-taxes.html"]}
+{"id": "anm-01", "lang": "en", "question": "How many days do I have to register my address after moving into a new flat?", "expected_sources": ["mig-address-registration.html", "munich-registration.html"]}
+{"id": "anm-02", "lang": "en", "question": "Which documents do I need to bring for the Anmeldung appointment?", "expected_sources": ["mig-address-registration.html", "munich-registration.html"]}
+{"id": "anm-03", "lang": "tr", "question": "Adres kaydı (Anmeldung) için hangi belgeler gerekli?", "expected_sources": ["mig-address-registration.html", "munich-registration.html"]}
+{"id": "anm-04", "lang": "tr", "question": "Ev sahibinden alınan Wohnungsgeberbestätigung nedir?", "expected_sources": ["mig-address-registration.html", "munich-registration.html"]}
+{"id": "tax-01", "lang": "en", "question": "When do I receive my tax ID after registering my address in Germany?", "expected_sources": ["bzst-tax-id-faq.html", "mig-salary-tax.html"]}
+{"id": "tax-02", "lang": "tr", "question": "Almanya'da yaşamıyorsam yine de vergi beyannamesi vermem gerekir mi?", "expected_sources": ["bzst-tax-id-faq.html", "mig-salary-tax.html"]}
+{"id": "tax-03", "lang": "en", "question": "Do I need to register with the tax office if I start working as a freelancer?", "expected_sources": ["mig-starting-business.html"]}

@@ -65,7 +65,11 @@ class ChromaStore:
         res = self.col.query(query_embeddings=[np.asarray(vector).tolist()], n_results=k)
         out = []
         for cid, text, meta, dist in zip(
-            res["ids"][0], res["documents"][0], res["metadatas"][0], res["distances"][0]
+            res["ids"][0],
+            res["documents"][0],
+            res["metadatas"][0],
+            res["distances"][0],
+            strict=True,
         ):
             page = meta.get("page", -1)
             chunk = Chunk(

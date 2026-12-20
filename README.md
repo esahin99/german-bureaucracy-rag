@@ -4,8 +4,8 @@ Ask questions about **German visas, address registration (Anmeldung) and taxes**
 English or Turkish, and get answers grounded in official sources, with every claim
 cited back to the exact passage it came from.
 
-> Example: *"Berlin'de adres kaydı için hangi belgeler gerekli?"* → an answer in Turkish,
-> citing the Service Berlin page and quoting the line about the Wohnungsgeberbestätigung.
+> Example: *"Adres kaydı (Anmeldung) için hangi belgeler gerekli?"* → an answer in Turkish,
+> citing the official registration pages and quoting the line about the Wohnungsgeberbestätigung.
 
 General information only, not legal or tax advice.
 
@@ -14,7 +14,7 @@ General information only, not legal or tax advice.
 Newcomers to Germany lose hours on documents written in dense German. This project
 shows the pieces of a production-style retrieval-augmented generation (RAG) system:
 
-- **Ingestion** of PDFs and web pages from official sources (Make it in Germany, BAMF, Service Berlin, Finanzamt pages)
+- **Ingestion** of PDFs and web pages from official sources (Make it in Germany, BAMF, City of Munich, Federal Central Tax Office)
 - **Multilingual retrieval**: `multilingual-e5` embeddings put English, Turkish and German in one vector space, so a Turkish question finds a German passage
 - **Vector database**: Chroma, persisted on disk
 - **Grounded answers with verifiable citations** using Claude's built-in citations, so quotes are real passages, not model-written markers
@@ -47,13 +47,23 @@ question ─► embeddings ("query:") ─► top-k chunks ───────�
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[full,dev]"
 
-ant auth login            # or: export ANTHROPIC_API_KEY=...
+cp .env.example .env      # then paste your Anthropic API key into .env
 
 python scripts/download_sources.py         # fetch the official pages into data/raw/
 bureaucracy-rag ingest                     # chunk, embed and index them
 bureaucracy-rag ask "How long do I have to register my address after moving?"
-streamlit run app/streamlit_app.py         # web demo
+python -m streamlit run app/streamlit_app.py   # web demo
 ```
+
+Notes:
+- **API key:** create one at [platform.claude.com](https://platform.claude.com/settings/keys).
+  The API is billed separately from a Claude.ai subscription, so the account needs a few
+  dollars of credit. Keep the key in `.env` (ignored by git), never in code or commits.
+- **Use `python -m streamlit`**, not plain `streamlit`: if you also have Anaconda, plain
+  `streamlit` can start Anaconda's copy, which can't see this project's packages.
+- The first `ingest` downloads the embedding model (~470 MB) once. Torch's
+  "Redirects are currently not supported in MacOs" warning is harmless.
+- A source that fails to download is skipped; the rest still get indexed.
 
 Add your own PDFs (for example a Bürgeramt leaflet) to `data/raw/` and list them in
 `data/sources.yaml` to give them a title and link.

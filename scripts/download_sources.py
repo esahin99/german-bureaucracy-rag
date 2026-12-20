@@ -39,6 +39,13 @@ def main() -> int:
             continue
         dest.write_bytes(resp.content)
         print(f"ok    {dest.name} ({len(resp.content) // 1024} KB)")
+    if failed:
+        print(
+            f"\n{failed} source(s) failed. The rest can still be indexed. If a site keeps "
+            "refusing, open the URL in a browser, save the page into data/raw/ under the "
+            "file name from data/sources.yaml, and run ingest again.",
+            file=sys.stderr,
+        )
     return 1 if failed else 0
 
 

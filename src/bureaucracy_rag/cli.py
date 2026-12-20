@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
+
+import anthropic
 
 from .pipeline import RagPipeline
 
@@ -28,7 +31,12 @@ def main(argv: list[str] | None = None) -> None:
         print(f"Indexed {n} chunks. Store now holds {pipe.store.count()}.")
         return
 
-    answer = pipe.ask(args.question)
+    try:
+        answer = pipe.ask(args.question)
+    except anthropic.AuthenticationError:
+        sys.exit("Anthropic API key missing or invalid. Put ANTHROPIC_API_KEY in .env.")
+    except anthropic.APIStatusError as exc:
+        sys.exit(f"Anthropic API error ({exc.status_code}): {exc.message}")
     print(answer.text)
     if answer.citations:
         print("\nSources:")

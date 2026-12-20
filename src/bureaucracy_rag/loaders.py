@@ -21,7 +21,9 @@ class _TextExtractor(HTMLParser):
     """Very small HTML-to-text converter that skips scripts, styles and navigation."""
 
     SKIP = frozenset({"script", "style", "nav", "header", "footer", "noscript", "svg"})
-    BLOCK = frozenset({"p", "div", "li", "h1", "h2", "h3", "h4", "h5", "tr", "br", "section", "article"})
+    BLOCK = frozenset(
+        {"p", "div", "li", "h1", "h2", "h3", "h4", "h5", "tr", "br", "section", "article"}
+    )
 
     def __init__(self) -> None:
         super().__init__()
