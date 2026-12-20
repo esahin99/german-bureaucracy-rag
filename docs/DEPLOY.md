@@ -20,6 +20,8 @@ downloads the official sources and builds its index (about a minute).
 
 4. Click **Deploy**. Copy the app URL into the README's demo section.
 
+Live: https://esahin99-german-bureaucracy-rag-appstreamlit-app-ku4rhj.streamlit.app/
+
 If the app crashes with an out-of-memory error, add `RERANKER = "none"` to the secrets:
 the demo then runs without the reranker model (about 0.5 GB less memory).
 

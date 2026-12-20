@@ -19,7 +19,7 @@ Change one thing at a time and record hit@k / MRR before and after in the README
 - [x] Hybrid search: BM25 + dense, merged with reciprocal rank fusion
 - [x] Reranking with a multilingual cross-encoder
 - [x] Compare chunk sizes (`eval/experiments.py`)
-- [x] Run the experiments and set the winning setup as the default (vector + reranker)
+- [x] Run the experiments and set the winning setup as the default (hybrid + reranker + query translation)
 - [ ] Metadata filter by topic (visa / anmeldung / tax)
 
 ### Week 3: answer quality and evaluation
@@ -29,7 +29,7 @@ Change one thing at a time and record hit@k / MRR before and after in the README
 
 ### Week 4: ship it
 - [x] Demo hardening: auto-indexing, answer cache, per-visitor and daily limits
-- [ ] Deploy on Streamlit Community Cloud ([docs/DEPLOY.md](DEPLOY.md))
+- [x] Deploy on Streamlit Community Cloud ([live demo](https://esahin99-german-bureaucracy-rag-appstreamlit-app-ku4rhj.streamlit.app/))
 - [ ] 2-minute demo video or GIF at the top of the README
 - [ ] README results table and a short "what I learned" section
 - [ ] Make the repo public and pin it on your GitHub profile
