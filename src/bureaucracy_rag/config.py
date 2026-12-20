@@ -26,5 +26,9 @@ class Settings:
     top_k: int = field(default_factory=lambda: int(_env("TOP_K", "6")))
     chunk_size: int = field(default_factory=lambda: int(_env("CHUNK_SIZE", "1200")))
     chunk_overlap: int = field(default_factory=lambda: int(_env("CHUNK_OVERLAP", "200")))
+    # dense | bm25 | hybrid. Pick the best one from eval/experiments.py.
+    retrieval_mode: str = field(default_factory=lambda: _env("RETRIEVAL_MODE", "dense"))
+    # Cross-encoder model name, or empty to skip reranking.
+    reranker: str = field(default_factory=lambda: _env("RERANKER", ""))
     # Effort controls how much the model thinks. Q&A over short context does well at low/medium.
     effort: str = field(default_factory=lambda: _env("RAG_EFFORT", "medium"))

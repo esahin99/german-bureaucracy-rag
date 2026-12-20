@@ -1,0 +1,5 @@
+# Used by Streamlit Community Cloud. Locally, prefer: pip install -e ".[full,dev]"
+# CPU-only torch keeps the install small (the default Linux wheel bundles CUDA).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+.[full]

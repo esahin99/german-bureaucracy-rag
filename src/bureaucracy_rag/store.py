@@ -16,6 +16,8 @@ class VectorStore(Protocol):
 
     def count(self) -> int: ...
 
+    def all_chunks(self) -> list[Chunk]: ...
+
 
 class InMemoryStore:
     def __init__(self) -> None:
@@ -40,6 +42,9 @@ class InMemoryStore:
 
     def count(self) -> int:
         return len(self.chunks)
+
+    def all_chunks(self) -> list[Chunk]:
+        return list(self.chunks)
 
 
 class ChromaStore:
@@ -71,18 +76,30 @@ class ChromaStore:
             res["distances"][0],
             strict=True,
         ):
-            page = meta.get("page", -1)
-            chunk = Chunk(
-                id=cid,
-                text=text,
-                source=meta.get("source", ""),
-                title=meta.get("title", ""),
-                url=meta.get("url", ""),
-                page=None if page == -1 else int(page),
-                topic=meta.get("topic", ""),
-            )
-            out.append(RetrievedChunk(chunk, 1.0 - float(dist)))
+            out.append(RetrievedChunk(_to_chunk(cid, text, meta), 1.0 - float(dist)))
         return out
+
+    def all_chunks(self) -> list[Chunk]:
+        res = self.col.get(include=["documents", "metadatas"])
+        return [
+            _to_chunk(cid, text, meta)
+            for cid, text, meta in zip(
+                res["ids"], res["documents"], res["metadatas"], strict=True
+            )
+        ]
 
     def count(self) -> int:
         return self.col.count()
+
+
+def _to_chunk(cid: str, text: str, meta: dict) -> Chunk:
+    page = meta.get("page", -1)
+    return Chunk(
+        id=cid,
+        text=text,
+        source=meta.get("source", ""),
+        title=meta.get("title", ""),
+        url=meta.get("url", ""),
+        page=None if page == -1 else int(page),
+        topic=meta.get("topic", ""),
+    )

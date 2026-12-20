@@ -1,16 +1,13 @@
-"""Evaluate retrieval (and optionally answers) on eval/questions.jsonl.
+"""Evaluate the configured pipeline (the one the app uses) on eval/questions.jsonl.
 
-Retrieval metrics (free, no API calls):
-  hit@k  share of questions where a chunk from an expected source is in the top k
-  MRR    mean reciprocal rank of the first chunk from an expected source
-
-With --answers, also calls Claude for each question and reports:
-  cited          share of answers with at least one citation
-  cited_correct  share of answers citing at least one expected source
+Retrieval metrics are free. With --answers it also asks Claude every question
+(about $0.04 each) and checks that each answer cites a passage containing the answer.
 
 Usage:
   python eval/run_eval.py              # retrieval only
   python eval/run_eval.py --answers    # retrieval + answers, saved to eval/results/
+
+To compare retrieval setups side by side, use eval/experiments.py instead.
 """
 
 from __future__ import annotations
@@ -20,32 +17,16 @@ import json
 import time
 from pathlib import Path
 
+from bureaucracy_rag.evaluation import (
+    answerable,
+    first_relevant_rank,
+    load_questions,
+    normalize,
+    summarize,
+)
 from bureaucracy_rag.pipeline import RagPipeline
 
 HERE = Path(__file__).resolve().parent
-
-
-def load_questions(path: Path) -> list[dict]:
-    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
-
-
-def retrieval_metrics(pipe: RagPipeline, questions: list[dict], k: int) -> tuple[dict, list]:
-    rows = []
-    for q in questions:
-        hits = pipe.retrieve(q["question"], k)
-        rank = next(
-            (i for i, r in enumerate(hits, 1) if r.chunk.source in q["expected_sources"]), None
-        )
-        rows.append({**q, "rank": rank, "retrieved": [r.chunk.source for r in hits]})
-    n = len(rows) or 1
-    metrics = {
-        f"hit@{k}": sum(r["rank"] is not None for r in rows) / n,
-        "mrr": sum(1 / r["rank"] for r in rows if r["rank"]) / n,
-    }
-    for lang in sorted({r["lang"] for r in rows}):
-        sub = [r for r in rows if r["lang"] == lang]
-        metrics[f"hit@{k}_{lang}"] = sum(r["rank"] is not None for r in sub) / len(sub)
-    return metrics, rows
 
 
 def main() -> None:
@@ -58,25 +39,33 @@ def main() -> None:
     args = parser.parse_args()
 
     pipe = RagPipeline.from_settings()
-    questions = load_questions(args.questions)
-    metrics, rows = retrieval_metrics(pipe, questions, args.k)
+    corpus = pipe.store.all_chunks()
+    questions = [q for q in load_questions(args.questions) if answerable(q, corpus)]
+
+    rows = []
+    for q in questions:
+        hits = pipe.retrieve(q["question"], max(args.k, 10))
+        rows.append({**q, "rank": first_relevant_rank(hits, q)})
+    metrics = summarize([r["rank"] for r in rows], [r["lang"] for r in rows])
 
     if args.answers:
         for row in rows:
             ans = pipe.ask(row["question"])
-            titles = {r.chunk.title: r.chunk.source for r in ans.retrieved}
-            cited_sources = {titles.get(c.title) for c in ans.citations}
+            quotes = [normalize(c.quote) for c in ans.citations]
             row["answer"] = ans.text
             row["cited"] = bool(ans.citations)
-            row["cited_correct"] = bool(cited_sources & set(row["expected_sources"]))
+            # The answer cites a passage that contains the evidence phrase.
+            row["cited_evidence"] = any(
+                normalize(e) in qt for e in row.get("evidence", []) for qt in quotes
+            )
         n = len(rows) or 1
-        metrics["cited"] = sum(r["cited"] for r in rows) / n
-        metrics["cited_correct"] = sum(r["cited_correct"] for r in rows) / n
+        metrics["answers_with_citations"] = sum(r["cited"] for r in rows) / n
+        metrics["answers_citing_evidence"] = sum(r["cited_evidence"] for r in rows) / n
 
-    print(json.dumps(metrics, indent=2))
+    print(json.dumps({k: round(v, 3) for k, v in metrics.items()}, indent=2))
     for r in rows:
-        mark = "✓" if r["rank"] else "✗"
-        print(f"{mark} {r['id']:8} rank={r['rank']}  {r['question'][:70]}")
+        mark = "✓" if r["rank"] and r["rank"] <= 3 else "✗"
+        print(f"{mark} {r['id']:10} rank={r['rank']}  {r['question'][:70]}")
 
     out = HERE / "results" / f"run-{time.strftime('%Y%m%d-%H%M%S')}.json"
     out.parent.mkdir(exist_ok=True)

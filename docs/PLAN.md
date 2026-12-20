@@ -9,16 +9,17 @@ portfolio projects (MLOps on AWS, AI agent) still fit in the 3-month window.
 ### Week 1: working baseline (scaffold is done)
 - [x] Ingest → chunk → embed → Chroma → retrieve → Claude answer with citations
 - [x] CLI, Streamlit demo, unit tests, CI
-- [ ] Run `download_sources.py`, check every source downloads and parses cleanly
+- [x] Run `download_sources.py`, check every source downloads and parses cleanly
 - [ ] Add 3-5 more official PDFs (BAMF, Finanzamt / ELSTER guides, a Bürgeramt leaflet)
 - [ ] First eval run; put the numbers in the README
 
 ### Week 2: make retrieval measurably better
 Change one thing at a time and record hit@k / MRR before and after in the README.
-- [ ] Grow the eval set to ~40 questions (half Turkish), written from the documents
-- [ ] Hybrid search: BM25 + dense, merged with reciprocal rank fusion
-- [ ] Reranking with a multilingual cross-encoder (e.g. `BAAI/bge-reranker-v2-m3`)
-- [ ] Tune chunk size and overlap
+- [x] Grow the eval set (34 questions, 13 Turkish) with passage-level evidence
+- [x] Hybrid search: BM25 + dense, merged with reciprocal rank fusion
+- [x] Reranking with a multilingual cross-encoder
+- [x] Compare chunk sizes (`eval/experiments.py`)
+- [ ] Run the experiments and set the winning setup as the default
 - [ ] Metadata filter by topic (visa / anmeldung / tax)
 
 ### Week 3: answer quality and evaluation
@@ -27,8 +28,8 @@ Change one thing at a time and record hit@k / MRR before and after in the README
 - [ ] Track cost and latency per question
 
 ### Week 4: ship it
-- [ ] Dockerfile; deploy the Streamlit app (Hugging Face Spaces, or AWS App Runner
-      for AWS exam practice)
+- [x] Demo hardening: auto-indexing, answer cache, per-visitor and daily limits
+- [ ] Deploy on Streamlit Community Cloud ([docs/DEPLOY.md](DEPLOY.md))
 - [ ] 2-minute demo video or GIF at the top of the README
 - [ ] README results table and a short "what I learned" section
 - [ ] Make the repo public and pin it on your GitHub profile

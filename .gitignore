@@ -5,7 +5,7 @@ __pycache__/
 .chroma/
 data/raw/*
 !data/raw/.gitkeep
-eval/results/
+eval/results/run-*.json
 *.egg-info/
 .pytest_cache/
 .ruff_cache/

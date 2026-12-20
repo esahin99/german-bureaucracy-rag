@@ -10,6 +10,7 @@ from .config import Settings
 from .embeddings import Embedder
 from .generate import answer_question
 from .loaders import load_directory
+from .retrieval import Reranker, Retriever
 from .store import VectorStore
 from .types import Answer, RetrievedChunk
 
@@ -21,11 +22,13 @@ class RagPipeline:
         store: VectorStore,
         client: Any = None,
         settings: Settings | None = None,
+        reranker: Reranker | None = None,
     ) -> None:
         self.embedder = embedder
         self.store = store
         self.client = client
         self.settings = settings or Settings()
+        self.retriever = Retriever(embedder, store, self.settings.retrieval_mode, reranker)
 
     @classmethod
     def from_settings(cls, settings: Settings | None = None) -> RagPipeline:
@@ -36,11 +39,17 @@ class RagPipeline:
         from .store import ChromaStore
 
         s = settings or Settings()
+        reranker = None
+        if s.reranker:
+            from .rerank import CrossEncoderReranker
+
+            reranker = CrossEncoderReranker(s.reranker)
         return cls(
             E5Embedder(s.embed_model),
             ChromaStore(s.chroma_dir, s.collection),
             anthropic.Anthropic(),
             s,
+            reranker,
         )
 
     def ingest(self, raw_dir: Path, manifest: Path | None = None) -> int:
@@ -51,7 +60,7 @@ class RagPipeline:
         return len(chunks)
 
     def retrieve(self, question: str, k: int | None = None) -> list[RetrievedChunk]:
-        return self.store.query(self.embedder.embed_query(question), k or self.settings.top_k)
+        return self.retriever.retrieve(question, k or self.settings.top_k)
 
     def ask(self, question: str) -> Answer:
         if self.client is None:
