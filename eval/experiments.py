@@ -111,6 +111,10 @@ def run(args) -> list[dict]:
         from bureaucracy_rag.translate import QueryTranslator
 
         translator = QueryTranslator(anthropic.Anthropic(), settings.model)
+        # Translate every question up front, so the API latency isn't charged to
+        # whichever translation setup happens to run first. ms / query = retrieval only.
+        for q in questions:
+            translator(q["question"])
 
     reranker = None
     stores: dict[tuple, InMemoryStore] = {}
