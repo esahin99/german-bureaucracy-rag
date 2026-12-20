@@ -1,0 +1,139 @@
+[
+  {
+    "setup": "Vector search (baseline)",
+    "mode": "dense",
+    "chunk_size": 1200,
+    "rerank": false,
+    "chunks": 86,
+    "questions": 16,
+    "ms_per_query": 31.6,
+    "hit@1": 0.688,
+    "hit@3": 0.938,
+    "hit@6": 1.0,
+    "mrr": 0.804,
+    "hit@3_en": 1.0,
+    "hit@3_tr": 0.833,
+    "misses": [
+      "anm-05-tr"
+    ]
+  },
+  {
+    "setup": "Vector search, smaller chunks",
+    "mode": "dense",
+    "chunk_size": 600,
+    "rerank": false,
+    "chunks": 194,
+    "questions": 16,
+    "ms_per_query": 8.6,
+    "hit@1": 0.562,
+    "hit@3": 0.812,
+    "hit@6": 0.875,
+    "mrr": 0.705,
+    "hit@3_en": 0.9,
+    "hit@3_tr": 0.667,
+    "misses": [
+      "anm-02",
+      "anm-02-tr",
+      "anm-05-tr"
+    ]
+  },
+  {
+    "setup": "Keyword search (BM25)",
+    "mode": "bm25",
+    "chunk_size": 1200,
+    "rerank": false,
+    "chunks": 86,
+    "questions": 16,
+    "ms_per_query": 0.4,
+    "hit@1": 0.375,
+    "hit@3": 0.5,
+    "hit@6": 0.5,
+    "mrr": 0.445,
+    "hit@3_en": 0.7,
+    "hit@3_tr": 0.167,
+    "misses": [
+      "anm-01-tr",
+      "anm-02-tr",
+      "anm-03",
+      "anm-03-tr",
+      "anm-05",
+      "anm-05-tr",
+      "anm-06",
+      "tax-01-tr"
+    ]
+  },
+  {
+    "setup": "Hybrid (BM25 + vector, RRF)",
+    "mode": "hybrid",
+    "chunk_size": 1200,
+    "rerank": false,
+    "chunks": 86,
+    "questions": 16,
+    "ms_per_query": 8.9,
+    "hit@1": 0.562,
+    "hit@3": 0.812,
+    "hit@6": 1.0,
+    "mrr": 0.712,
+    "hit@3_en": 0.9,
+    "hit@3_tr": 0.667,
+    "misses": [
+      "anm-05-tr",
+      "anm-06",
+      "tax-01-tr"
+    ]
+  },
+  {
+    "setup": "Hybrid, smaller chunks",
+    "mode": "hybrid",
+    "chunk_size": 600,
+    "rerank": false,
+    "chunks": 194,
+    "questions": 16,
+    "ms_per_query": 8.9,
+    "hit@1": 0.438,
+    "hit@3": 0.688,
+    "hit@6": 0.875,
+    "mrr": 0.617,
+    "hit@3_en": 0.8,
+    "hit@3_tr": 0.5,
+    "misses": [
+      "anm-02",
+      "anm-02-tr",
+      "anm-05",
+      "anm-05-tr",
+      "tax-01-tr"
+    ]
+  },
+  {
+    "setup": "Vector + reranker",
+    "mode": "dense",
+    "chunk_size": 1200,
+    "rerank": true,
+    "chunks": 86,
+    "questions": 16,
+    "ms_per_query": 208.6,
+    "hit@1": 0.812,
+    "hit@3": 1.0,
+    "hit@6": 1.0,
+    "mrr": 0.906,
+    "hit@3_en": 1.0,
+    "hit@3_tr": 1.0,
+    "misses": []
+  },
+  {
+    "setup": "Hybrid + reranker",
+    "mode": "hybrid",
+    "chunk_size": 1200,
+    "rerank": true,
+    "chunks": 86,
+    "questions": 16,
+    "ms_per_query": 200.6,
+    "hit@1": 0.812,
+    "hit@3": 1.0,
+    "hit@6": 1.0,
+    "mrr": 0.906,
+    "hit@3_en": 1.0,
+    "hit@3_tr": 1.0,
+    "misses": []
+  }
+]
