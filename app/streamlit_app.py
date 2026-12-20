@@ -1,13 +1,13 @@
 """Streamlit demo. Run with: python -m streamlit run app/streamlit_app.py
 
-The hosted demo costs nothing to run:
-  - Example questions show answers saved in data/demo_answers.json (no API call).
-    Regenerate them with scripts/generate_demo_answers.py.
-  - Visitors who want to ask their own question paste their own Anthropic API key.
-    It is kept in their browser session only, never stored, logged or shared.
-The app never uses a server-side ANTHROPIC_API_KEY, even if one is set.
+Hosting settings (environment variables or Streamlit secrets):
+  ANTHROPIC_API_KEY          required
+  MAX_QUESTIONS_PER_SESSION  new questions one visitor may ask (0 = no limit)
+  MAX_QUESTIONS_PER_DAY      new questions across all visitors per day (0 = no limit)
 """
 
+import datetime as dt
+import os
 import sys
 from pathlib import Path
 
@@ -18,31 +18,25 @@ ROOT = Path(__file__).resolve().parents[1]
 # Make the package importable even if it wasn't installed with `pip install -e .`
 sys.path.insert(0, str(ROOT / "src"))
 
-from bureaucracy_rag.demo import DEMO_QUESTIONS, load_demo_answers  # noqa: E402
 from bureaucracy_rag.pipeline import RagPipeline  # noqa: E402
 from bureaucracy_rag.sources import download_sources  # noqa: E402
 from bureaucracy_rag.types import Answer  # noqa: E402
 
-DEMO_FILE = ROOT / "data/demo_answers.json"
+PER_SESSION = int(os.environ.get("MAX_QUESTIONS_PER_SESSION", "0"))
+PER_DAY = int(os.environ.get("MAX_QUESTIONS_PER_DAY", "0"))
 
 st.set_page_config(page_title="German Bureaucracy Assistant", page_icon="🇩🇪")
 st.title("German Bureaucracy Assistant")
 st.caption(
-    "Answers questions about visas, Anmeldung and taxes in English or Turkish, citing "
-    "official sources. General information, not legal advice. "
+    "Ask about visas, Anmeldung or taxes in English or Turkish. "
+    "Answers cite official sources. General information, not legal advice. "
     "[Source code](https://github.com/esahin99/german-bureaucracy-rag)"
 )
 
 
 @st.cache_resource(show_spinner=False)
-def demo_answers() -> tuple[dict[str, Answer], dict]:
-    return load_demo_answers(DEMO_FILE)
-
-
-@st.cache_resource(show_spinner=False)
 def get_pipeline() -> RagPipeline:
-    # No client: answers are only ever generated with the visitor's own key.
-    pipe = RagPipeline.from_settings(with_client=False)
+    pipe = RagPipeline.from_settings()
     if pipe.store.count() == 0:
         # Fresh deployment: fetch the official pages and build the index once.
         download_sources(ROOT / "data/sources.yaml", ROOT / "data/raw", log=lambda _: None)
@@ -50,7 +44,54 @@ def get_pipeline() -> RagPipeline:
     return pipe
 
 
-def show_answer(answer: Answer) -> None:
+@st.cache_resource
+def daily_counter() -> dict:
+    return {}
+
+
+@st.cache_data(ttl=24 * 3600, max_entries=500, show_spinner=False)
+def cached_answer(question: str) -> Answer:
+    # Same question → same answer, without paying for another API call.
+    return get_pipeline().ask(question)
+
+
+with st.spinner("Loading the index (first start takes a minute)..."):
+    pipe = get_pipeline()
+if pipe.store.count() == 0:
+    st.error("The index is empty. Run `bureaucracy-rag ingest` first.")
+    st.stop()
+
+examples = [
+    "How long do I have to register my address after moving?",
+    "What salary do I need for an EU Blue Card?",
+    "Vergi numarası (Steuer-ID) nasıl alınır?",
+]
+cols = st.columns(len(examples))
+for col, ex in zip(cols, examples, strict=True):
+    if col.button(ex, use_container_width=True):
+        st.session_state["q"] = ex
+
+question = st.text_input("Your question", key="q").strip()
+if question:
+    asked: set = st.session_state.setdefault("asked", set())
+    today = daily_counter().setdefault(dt.date.today().isoformat(), set())
+    is_new = question not in asked
+    if is_new and PER_SESSION and len(asked) >= PER_SESSION:
+        st.info(f"This demo allows {PER_SESSION} questions per visitor. Try the example buttons.")
+        st.stop()
+    if is_new and PER_DAY and question not in today and len(today) >= PER_DAY:
+        st.info("The demo has reached today's question limit. Please come back tomorrow.")
+        st.stop()
+
+    with st.spinner("Searching official documents..."):
+        try:
+            answer = cached_answer(question)
+        except anthropic.APIError as exc:  # show API errors (bad key, no credit) in the page
+            st.error(f"Couldn't get an answer: {exc}")
+            st.stop()
+    asked.add(question)
+    today.add(question)
+
     st.markdown(answer.text)
     if answer.citations:
         st.subheader("Sources")
@@ -60,79 +101,7 @@ def show_answer(answer: Answer) -> None:
             # Quotes can span several lines; prefix each so the whole quote stays a blockquote.
             quote = "\n".join(f"> {line}" for line in c.quote.splitlines() if line.strip())
             st.markdown(f"**[{i}]** {link}\n\n{quote}")
-    if answer.retrieved:
-        with st.expander("Retrieved passages"):
-            for r in answer.retrieved:
-                st.markdown(f"**{r.score:.3f}** · {r.chunk.label}")
-                st.text(r.chunk.text[:600])
-
-
-saved, meta = demo_answers()
-
-with st.sidebar:
-    st.subheader("Your own API key (optional)")
-    api_key = st.text_input(
-        "Anthropic API key",
-        type="password",
-        placeholder="sk-ant-...",
-        help="Only needed to ask your own questions. The example questions are free.",
-    ).strip()
-    st.caption(
-        "Used only for your questions in this browser session, billed to your own "
-        "account (about $0.04 per question). It is never stored or logged. "
-        "Get a key at [platform.claude.com](https://platform.claude.com)."
-    )
-
-examples_tab, own_tab = st.tabs(["Example questions (free)", "Ask your own question"])
-
-with examples_tab:
-    if not saved:
-        st.info("No saved example answers yet. Run `scripts/generate_demo_answers.py`.")
-    else:
-        flag = {"en": "🇬🇧", "tr": "🇹🇷"}
-        lang_of = {q: lang for lang, q in DEMO_QUESTIONS}
-        choice = st.selectbox(
-            "Pick a question",
-            [q for _, q in DEMO_QUESTIONS if q in saved],
-            index=None,
-            placeholder="Choose an example question...",
-            format_func=lambda q: f"{flag.get(lang_of.get(q, ''), '')} {q}",
-        )
-        if choice:
-            show_answer(saved[choice])
-        when = f" on {meta['generated']}" if meta.get("generated") else ""
-        st.caption(f"These answers were generated by the full pipeline{when} and saved.")
-
-with own_tab:
-    question = st.text_input("Your question", key="q").strip()
-    if question in saved:
-        st.caption("This is one of the example questions, so here is its saved answer.")
-        show_answer(saved[question])
-    elif question and not api_key:
-        st.info(
-            "To ask your own question, paste your Anthropic API key in the sidebar "
-            "(on mobile: the arrow at the top left). Or try the free example questions."
-        )
-    elif question:
-        # Per-session cache: one visitor's answers are never shown to another visitor.
-        own_answers: dict = st.session_state.setdefault("own_answers", {})
-        if question not in own_answers:
-            with st.spinner("Loading the index (first start takes a minute)..."):
-                pipe = get_pipeline()
-            if pipe.store.count() == 0:
-                st.error("The index is empty, so there is nothing to search.")
-                st.stop()
-            with st.spinner("Searching official documents..."):
-                try:
-                    client = anthropic.Anthropic(api_key=api_key)
-                    own_answers[question] = pipe.ask(question, client=client)
-                except anthropic.AuthenticationError:
-                    st.error("That API key was not accepted. Check it and try again.")
-                    st.stop()
-                except anthropic.APIStatusError as exc:
-                    st.error(f"The API returned an error ({exc.status_code}): {exc.message}")
-                    st.stop()
-                except anthropic.APIError:
-                    st.error("Couldn't reach the API. Please try again.")
-                    st.stop()
-        show_answer(own_answers[question])
+    with st.expander("Retrieved passages"):
+        for r in answer.retrieved:
+            st.markdown(f"**{r.score:.3f}** · {r.chunk.label}")
+            st.text(r.chunk.text[:600])
