@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bureaucracy-rag"
+version = "0.1.0"
+description = "Ask questions about German visa, Anmeldung and tax rules in English or Turkish, and get answers with cited official sources."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+  "anthropic>=1.0",
+  "numpy>=1.26",
+  "pypdf>=4.0",
+  "pyyaml>=6.0",
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+# Real embeddings and vector DB. Kept optional so tests and CI stay fast.
+full = [
+  "sentence-transformers>=3.0",
+  "chromadb>=0.5",
+  "streamlit>=1.38",
+]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.scripts]
+bureaucracy-rag = "bureaucracy_rag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100

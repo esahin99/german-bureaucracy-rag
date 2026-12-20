@@ -1,0 +1,25 @@
+"""Settings read from environment variables, with sensible defaults."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass, field
+
+
+def _env(name: str, default: str) -> str:
+    return os.environ.get(name, default)
+
+
+@dataclass(frozen=True)
+class Settings:
+    model: str = field(default_factory=lambda: _env("RAG_MODEL", "claude-opus-5-5"))
+    embed_model: str = field(
+        default_factory=lambda: _env("EMBED_MODEL", "intfloat/multilingual-e5-small")
+    )
+    chroma_dir: str = field(default_factory=lambda: _env("CHROMA_DIR", ".chroma"))
+    collection: str = field(default_factory=lambda: _env("CHROMA_COLLECTION", "bureaucracy"))
+    top_k: int = field(default_factory=lambda: int(_env("TOP_K", "6")))
+    chunk_size: int = field(default_factory=lambda: int(_env("CHUNK_SIZE", "1200")))
+    chunk_overlap: int = field(default_factory=lambda: int(_env("CHUNK_OVERLAP", "200")))
+    # Effort controls how much the model thinks. Q&A over short context does well at low/medium.
+    effort: str = field(default_factory=lambda: _env("RAG_EFFORT", "medium"))

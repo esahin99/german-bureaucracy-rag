@@ -1,0 +1,32 @@
+# Official sources to index. scripts/download_sources.py fetches each `url` into
+# data/raw/<file>. The raw files are not committed: they belong to their publishers.
+# Add your own PDFs to data/raw and list them here to give them a title and link.
+sources:
+  - file: eu-blue-card.html
+    title: "Make it in Germany: EU Blue Card"
+    url: https://www.make-it-in-germany.com/en/visa-residence/types/eu-blue-card
+    topic: visa
+  - file: eu-blue-card-faq.pdf
+    title: "Make it in Germany: EU Blue Card FAQ"
+    url: https://www.make-it-in-germany.com/pdf-questions-answers-eu-blue-card
+    topic: visa
+  - file: bamf-blue-card.html
+    title: "BAMF: The EU Blue Card"
+    url: https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu
+    topic: visa
+  - file: skilled-immigration-act.html
+    title: "Make it in Germany: Skilled Immigration Act"
+    url: https://www.make-it-in-germany.com/en/visa/kinds-of-visa/work/skilled-immigration-act/
+    topic: visa
+  - file: berlin-anmeldung.html
+    title: "Service Berlin: Anmeldung einer Wohnung"
+    url: https://service.berlin.de/dienstleistung/120686/
+    topic: anmeldung
+  - file: germany-info-taxes.html
+    title: "German Missions in the US: Taxes"
+    url: https://www.germany.info/us-en/service/09-taxes
+    topic: tax
+  - file: bremen-tax-number.html
+    title: "Service Bremen: Allocation of a tax number"
+    url: https://service.bremen.de/dienstleistungen/allocation-of-tax-number-145566
+    topic: tax
