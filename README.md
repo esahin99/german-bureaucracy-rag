@@ -90,5 +90,5 @@ See [docs/PLAN.md](docs/PLAN.md).
 
 ## Data and licence
 
-Code is MIT. Source documents belong to their publishers and are not committed; the
+Code is MIT (see [LICENSE](LICENSE)). Source documents belong to their publishers and are not committed; the
 download script fetches them from the official URLs.
