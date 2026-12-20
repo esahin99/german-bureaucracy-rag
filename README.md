@@ -213,10 +213,6 @@ Environment variables (see `.env.example`): `RETRIEVAL_MODE` (`dense`, `bm25` or
 `CHUNK_SIZE`, `CHUNK_OVERLAP`. Hosted demo limits: `MAX_QUESTIONS_PER_SESSION`,
 `MAX_QUESTIONS_PER_DAY`. Deployment steps: [docs/DEPLOY.md](docs/DEPLOY.md).
 
-## Roadmap
-
-See [docs/PLAN.md](docs/PLAN.md).
-
 ## Data and licence
 
 Code is MIT (see [LICENSE](LICENSE)). Source documents belong to their publishers and are
