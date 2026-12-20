@@ -20,5 +20,8 @@ downloads the official sources and builds its index (about a minute).
 
 4. Click **Deploy**. Copy the app URL into the README's demo section.
 
+If the app crashes with an out-of-memory error, add `RERANKER = "none"` to the secrets:
+the demo then runs without the reranker model (about 0.5 GB less memory).
+
 Streamlit Cloud installs from `requirements.txt` (CPU-only PyTorch, to stay within the
 free tier's limits). Apps sleep after a few days without visitors and wake on the next visit.

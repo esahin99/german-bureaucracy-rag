@@ -7,6 +7,7 @@ so answers can link back to the official page.
 from __future__ import annotations
 
 import re
+import warnings
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -15,6 +16,31 @@ import yaml
 from .types import Document
 
 SUPPORTED = {".pdf", ".html", ".htm", ".txt", ".md"}
+
+# Phrases that mark a bot-protection or challenge page instead of real content.
+_BLOCKED_MARKERS = (
+    "captcha",
+    "bot protection",
+    "bot manager",
+    "radware page",
+    "verify you are human",
+    "enable javascript and cookies",
+    "access denied",
+)
+
+
+def is_blocked_page(raw: str | bytes) -> bool:
+    """True for CAPTCHA / bot-challenge pages, which must never be indexed as content."""
+    if isinstance(raw, bytes):
+        if raw[:5] == b"%PDF-":
+            return False
+        raw = raw.decode("utf-8", errors="ignore")
+    head = raw[:20000].casefold()
+    title = re.search(r"<title[^>]*>(.*?)</title>", head, re.S)
+    if title and any(m in title.group(1) for m in _BLOCKED_MARKERS):
+        return True
+    # Small pages dominated by a challenge message
+    return len(html_to_text(raw)) < 2000 and any(m in head for m in _BLOCKED_MARKERS)
 
 
 class _TextExtractor(HTMLParser):
@@ -86,6 +112,11 @@ def load_file(path: Path, meta: dict | None = None) -> list[Document]:
         return docs
 
     raw = path.read_text(encoding="utf-8", errors="ignore")
+    if suffix in {".html", ".htm"} and is_blocked_page(raw):
+        warnings.warn(
+            f"Skipping {path.name}: it is a bot-protection page, not content", stacklevel=2
+        )
+        return []
     text = html_to_text(raw) if suffix in {".html", ".htm"} else clean_text(raw)
     return [Document(text, path.name, title, url, None, topic)] if text else []
 

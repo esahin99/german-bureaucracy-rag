@@ -40,7 +40,7 @@ class RagPipeline:
 
         s = settings or Settings()
         reranker = None
-        if s.reranker:
+        if s.reranker and s.reranker.lower() != "none":
             from .rerank import CrossEncoderReranker
 
             reranker = CrossEncoderReranker(s.reranker)
@@ -52,7 +52,9 @@ class RagPipeline:
             reranker,
         )
 
-    def ingest(self, raw_dir: Path, manifest: Path | None = None) -> int:
+    def ingest(self, raw_dir: Path, manifest: Path | None = None, rebuild: bool = False) -> int:
+        if rebuild:
+            self.store.clear()
         docs = load_directory(raw_dir, manifest)
         chunks = chunk_documents(docs, self.settings.chunk_size, self.settings.chunk_overlap)
         if chunks:

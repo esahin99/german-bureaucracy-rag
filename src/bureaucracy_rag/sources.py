@@ -7,6 +7,8 @@ from pathlib import Path
 import requests
 import yaml
 
+from .loaders import is_blocked_page
+
 HEADERS = {"User-Agent": "bureaucracy-rag/0.1 (educational project)"}
 
 
@@ -27,6 +29,10 @@ def download_sources(
             resp.raise_for_status()
         except requests.RequestException as exc:
             log(f"FAIL  {dest.name}: {exc}")
+            failed.append(dest.name)
+            continue
+        if is_blocked_page(resp.content):
+            log(f"FAIL  {dest.name}: the site returned a bot-protection page (CAPTCHA)")
             failed.append(dest.name)
             continue
         dest.write_bytes(resp.content)

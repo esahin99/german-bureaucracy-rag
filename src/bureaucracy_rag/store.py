@@ -18,6 +18,8 @@ class VectorStore(Protocol):
 
     def all_chunks(self) -> list[Chunk]: ...
 
+    def clear(self) -> None: ...
+
 
 class InMemoryStore:
     def __init__(self) -> None:
@@ -45,6 +47,9 @@ class InMemoryStore:
 
     def all_chunks(self) -> list[Chunk]:
         return list(self.chunks)
+
+    def clear(self) -> None:
+        self.chunks, self.vectors = [], None
 
 
 class ChromaStore:
@@ -78,6 +83,11 @@ class ChromaStore:
         ):
             out.append(RetrievedChunk(_to_chunk(cid, text, meta), 1.0 - float(dist)))
         return out
+
+    def clear(self) -> None:
+        name, meta = self.col.name, self.col.metadata
+        self.client.delete_collection(name)
+        self.col = self.client.get_or_create_collection(name, metadata=meta)
 
     def all_chunks(self) -> list[Chunk]:
         res = self.col.get(include=["documents", "metadatas"])

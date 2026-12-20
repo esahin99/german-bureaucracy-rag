@@ -96,7 +96,8 @@ def run(args) -> list[dict]:
         if setup.rerank and reranker is None:
             from bureaucracy_rag.rerank import DEFAULT_RERANKER, CrossEncoderReranker
 
-            reranker = CrossEncoderReranker(settings.reranker or DEFAULT_RERANKER)
+            name = settings.reranker if settings.reranker.lower() != "none" else DEFAULT_RERANKER
+            reranker = CrossEncoderReranker(name or DEFAULT_RERANKER)
 
         corpus = store.all_chunks()
         scored = [q for q in questions if answerable(q, corpus)]

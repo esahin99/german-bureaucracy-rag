@@ -19,7 +19,7 @@ Change one thing at a time and record hit@k / MRR before and after in the README
 - [x] Hybrid search: BM25 + dense, merged with reciprocal rank fusion
 - [x] Reranking with a multilingual cross-encoder
 - [x] Compare chunk sizes (`eval/experiments.py`)
-- [ ] Run the experiments and set the winning setup as the default
+- [x] Run the experiments and set the winning setup as the default (vector + reranker)
 - [ ] Metadata filter by topic (visa / anmeldung / tax)
 
 ### Week 3: answer quality and evaluation

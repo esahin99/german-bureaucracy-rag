@@ -1,40 +1,39 @@
 # Official sources to index. scripts/download_sources.py fetches each `url` into
 # data/raw/<file>. The raw files are not committed: they belong to their publishers.
 # Add your own PDFs to data/raw and list them here to give them a title and link.
+#
+# Make it in Germany's web pages are behind a bot-protection CAPTCHA, so only its PDF
+# is used. The downloader rejects CAPTCHA / challenge pages instead of indexing them.
 sources:
-  - file: eu-blue-card.html
-    title: "Make it in Germany: EU Blue Card"
-    url: https://www.make-it-in-germany.com/en/visa-residence/types/eu-blue-card
-    topic: visa
   - file: eu-blue-card-faq.pdf
-    title: "Make it in Germany: EU Blue Card FAQ"
+    title: "Make it in Germany: Questions and answers about the EU Blue Card"
     url: https://www.make-it-in-germany.com/pdf-questions-answers-eu-blue-card
     topic: visa
   - file: bamf-blue-card.html
     title: "BAMF: The EU Blue Card"
     url: https://www.bamf.de/EN/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu
     topic: visa
-  - file: skilled-immigration-act.html
-    title: "Make it in Germany: Skilled Immigration Act"
-    url: https://www.make-it-in-germany.com/en/visa/kinds-of-visa/work/skilled-immigration-act/
+  - file: bmi-skilled-immigration-faq.html
+    title: "Federal Ministry of the Interior: Skilled Immigration Act FAQ"
+    url: https://bmi.bund.de/SharedDocs/faqs/EN/topics/migration/fachkraefteeinwanderung-en/faqs-fachkraefteeinwanderungsgesetz-en.html
     topic: visa
-  - file: mig-address-registration.html
-    title: "Make it in Germany: Housing and registration"
-    url: https://www.make-it-in-germany.com/en/living-in-germany/housing-mobility/housing-registration
-    topic: anmeldung
+  - file: bmi-opportunity-card.html
+    title: "Federal Ministry of the Interior: The Opportunity Card"
+    url: https://www.bmi.bund.de/SharedDocs/pressemitteilungen/EN/2024/05/chancenkarte-feg.html
+    topic: visa
   - file: munich-registration.html
     title: "City of Munich: Registration of residence"
     url: https://stadt.muenchen.de/service/en-GB/info/registration-of-residence/10424740/n0/
     topic: anmeldung
-  - file: mig-salary-tax.html
-    title: "Make it in Germany: Work, salary and social security"
-    url: https://www.make-it-in-germany.com/en/working-in-germany/job-search-application/work-salary-social-security
-    topic: tax
   - file: bzst-tax-id-faq.html
     title: "Federal Central Tax Office (BZSt): Tax ID FAQ"
     url: https://www.bzst.de/EN/Private_individuals/Tax_identification_number/FAQ/faq_tin_node.html
     topic: tax
-  - file: mig-starting-business.html
-    title: "Make it in Germany: 5 steps for starting a business"
-    url: https://www.make-it-in-germany.com/en/working-in-germany/starting-business/steps
+  - file: elster-private-individuals.html
+    title: "ELSTER: Online tax office for private individuals"
+    url: https://www.elster.de/elsterweb/infoseite/privatpersonen?locale=en_US
+    topic: tax
+  - file: bavaria-tax-registration.pdf
+    title: "Bavarian State Tax Office: Tax registration when starting a business"
+    url: https://www.lfst.bayern.de/fileadmin/RESSOURCEN/INFORMATIONEN/Steuerinfos/Zielgruppen/Existenzgruender/Merkblatt_zur_steuerlichen_Erfassung_englisch_Juni_2025.pdf
     topic: tax
