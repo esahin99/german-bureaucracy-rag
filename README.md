@@ -112,10 +112,14 @@ flowchart LR
 
 ## Design decisions
 
-**Multilingual embeddings instead of translating the question.** Translating first adds
-a model call, latency and a place for errors (German legal terms translate badly).
-`multilingual-e5` maps the languages into one space, so retrieval works across
-languages directly; the eval reports English and Turkish separately to check it.
+**Multilingual embeddings first, translation only if it pays off.** Translating every
+question adds an API call, latency and a place for errors (German legal terms translate
+badly), so the baseline relies on `multilingual-e5`, which maps the languages into one
+space. The eval reports English and Turkish separately, and that showed a real gap:
+Turkish questions retrieve noticeably worse. Query translation is therefore an option
+(`TRANSLATE_QUERIES`): Turkish questions get one short call that rewrites them in English,
+both versions are searched and merged, and the answer is still written in Turkish.
+English questions skip the call. The results table shows whether it closes the gap.
 
 **Hybrid search.** Vector search understands paraphrases; keyword search nails exact
 terms like *Wohnungsgeberbestätigung* or *€50,700*, but can't match across languages.
@@ -177,7 +181,7 @@ Add your own PDFs (for example a Bürgeramt leaflet) to `data/raw/` and list the
 ## Evaluation
 
 ```bash
-python eval/experiments.py          # compare retrieval setups, update the Results table (free)
+python eval/experiments.py          # compare retrieval setups, update the Results table (< $0.05)
 python eval/run_eval.py             # score the configured pipeline (free)
 python eval/run_eval.py --answers   # also answer every question and check citations (~$1.40)
 ```
@@ -195,7 +199,7 @@ pytest -q        # no network, no API key: hashing embedder, in-memory store, fa
 ## Configuration
 
 Environment variables (see `.env.example`): `RETRIEVAL_MODE` (`dense`, `bm25` or `hybrid`),
-`RERANKER` (a cross-encoder model name, or `none`), `RAG_MODEL` (default
+`RERANKER` (a cross-encoder model name, or `none`), `TRANSLATE_QUERIES` (`true`/`false`), `RAG_MODEL` (default
 `claude-opus-5-5`), `RAG_EFFORT` (default `medium`), `EMBED_MODEL`, `CHROMA_DIR`, `TOP_K`,
 `CHUNK_SIZE`, `CHUNK_OVERLAP`. Hosted demo limits: `MAX_QUESTIONS_PER_SESSION`,
 `MAX_QUESTIONS_PER_DAY`. Deployment steps: [docs/DEPLOY.md](docs/DEPLOY.md).

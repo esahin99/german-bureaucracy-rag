@@ -33,5 +33,9 @@ class Settings:
     reranker: str = field(
         default_factory=lambda: _env("RERANKER", "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1")
     )
+    # Translate non-English questions to English before searching (one short API call).
+    translate_queries: bool = field(
+        default_factory=lambda: _env("TRANSLATE_QUERIES", "false").lower() in {"1", "true", "yes"}
+    )
     # Effort controls how much the model thinks. Q&A over short context does well at low/medium.
     effort: str = field(default_factory=lambda: _env("RAG_EFFORT", "medium"))

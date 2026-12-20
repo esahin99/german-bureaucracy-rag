@@ -12,6 +12,7 @@ from .generate import answer_question
 from .loaders import load_directory
 from .retrieval import Reranker, Retriever
 from .store import VectorStore
+from .translate import QueryTranslator
 from .types import Answer, RetrievedChunk
 
 
@@ -28,7 +29,12 @@ class RagPipeline:
         self.store = store
         self.client = client
         self.settings = settings or Settings()
-        self.retriever = Retriever(embedder, store, self.settings.retrieval_mode, reranker)
+        translator = None
+        if self.settings.translate_queries and client is not None:
+            translator = QueryTranslator(client, self.settings.model)
+        self.retriever = Retriever(
+            embedder, store, self.settings.retrieval_mode, reranker, translator=translator
+        )
 
     @classmethod
     def from_settings(cls, settings: Settings | None = None) -> RagPipeline:

@@ -7,6 +7,7 @@ needs no tuning to make BM25 scores and cosine similarities comparable.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Protocol
 
 from .bm25 import BM25Index
@@ -45,11 +46,13 @@ class Retriever:
         mode: str = "dense",
         reranker: Reranker | None = None,
         candidates: int = 20,
+        translator: Callable[[str], str] | None = None,
     ) -> None:
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}, got {mode!r}")
         self.embedder, self.store, self.mode = embedder, store, mode
         self.reranker, self.candidates = reranker, candidates
+        self.translator = translator
         self._bm25: BM25Index | None = None
         self._bm25_size = -1
 
@@ -66,16 +69,26 @@ class Retriever:
     def _keyword(self, question: str, n: int) -> list[RetrievedChunk]:
         return [RetrievedChunk(c, s) for c, s in self._bm25_index().search(question, n)]
 
+    def _search(self, query: str, n: int) -> list[RetrievedChunk]:
+        if self.mode == "dense":
+            return self._dense(query, n)
+        if self.mode == "bm25":
+            return self._keyword(query, n)
+        dense = [r.chunk for r in self._dense(query, n)]
+        keyword = [r.chunk for r in self._keyword(query, n)]
+        return reciprocal_rank_fusion([dense, keyword], n)
+
     def retrieve(self, question: str, k: int) -> list[RetrievedChunk]:
         n = max(k, self.candidates) if self.reranker or self.mode == "hybrid" else k
-        if self.mode == "dense":
-            hits = self._dense(question, n)
-        elif self.mode == "bm25":
-            hits = self._keyword(question, n)
+        translated = self.translator(question) if self.translator else question
+        if translated != question:
+            # Search with both the original and the English question, then merge.
+            n = max(n, self.candidates)
+            lists = [[r.chunk for r in self._search(q, n)] for q in (question, translated)]
+            hits = reciprocal_rank_fusion(lists, n)
         else:
-            dense = [r.chunk for r in self._dense(question, n)]
-            keyword = [r.chunk for r in self._keyword(question, n)]
-            hits = reciprocal_rank_fusion([dense, keyword], n)
+            hits = self._search(question, n)
         if self.reranker:
-            return self.reranker.rerank(question, hits, k)
+            # The English question pairs better with English passages.
+            return self.reranker.rerank(translated, hits, k)
         return hits[:k]
