@@ -9,6 +9,23 @@ cited back to the exact passage it came from.
 
 General information only, not legal or tax advice.
 
+## Demo
+
+Asking *"How long do I have to register my address after moving?"* in the Streamlit app:
+
+| Answer | Sources with the exact quoted passages |
+|---|---|
+| ![Answer with numbered citations](docs/images/answer.png) | ![Sources list with quoted passages](docs/images/sources.png) |
+
+One question like this costs about $0.04 in API usage with the default settings.
+
+<details>
+<summary>Start screen</summary>
+
+![Start screen with example questions](docs/images/home.png)
+
+</details>
+
 ## Why this project
 
 Newcomers to Germany lose hours on documents written in dense German. This project

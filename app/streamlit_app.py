@@ -52,7 +52,9 @@ if question:
         for i, c in enumerate(answer.citations, 1):
             page = f", p. {c.page}" if c.page else ""
             link = f"[{c.title}{page}]({c.url})" if c.url else f"{c.title}{page}"
-            st.markdown(f"**[{i}]** {link}\n\n> {c.quote}")
+            # Quotes can span several lines; prefix each so the whole quote stays a blockquote.
+            quote = "\n".join(f"> {line}" for line in c.quote.splitlines() if line.strip())
+            st.markdown(f"**[{i}]** {link}\n\n{quote}")
     with st.expander("Retrieved passages"):
         for r in answer.retrieved:
             st.markdown(f"**{r.score:.3f}** · {r.chunk.label}")
