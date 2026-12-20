@@ -37,8 +37,15 @@ class RagPipeline:
         )
 
     @classmethod
-    def from_settings(cls, settings: Settings | None = None) -> RagPipeline:
-        """Build the real pipeline: E5 embeddings, Chroma store, Anthropic client."""
+    def from_settings(
+        cls, settings: Settings | None = None, with_client: bool = True
+    ) -> RagPipeline:
+        """Build the real pipeline: E5 embeddings, Chroma store, Anthropic client.
+
+        With `with_client=False` no client is created, so no server-side API key is ever
+        used; pass a client to `ask()` instead (the hosted demo does this with the
+        visitor's own key).
+        """
         import anthropic
 
         from .embeddings import E5Embedder
@@ -53,7 +60,7 @@ class RagPipeline:
         return cls(
             E5Embedder(s.embed_model),
             ChromaStore(s.chroma_dir, s.collection),
-            anthropic.Anthropic(),
+            anthropic.Anthropic() if with_client else None,
             s,
             reranker,
         )
@@ -67,16 +74,24 @@ class RagPipeline:
             self.store.add(chunks, self.embedder.embed_documents([c.text for c in chunks]))
         return len(chunks)
 
-    def retrieve(self, question: str, k: int | None = None) -> list[RetrievedChunk]:
-        return self.retriever.retrieve(question, k or self.settings.top_k)
+    def retrieve(
+        self, question: str, k: int | None = None, client: Any = None
+    ) -> list[RetrievedChunk]:
+        translator = None
+        if client is not None and self.settings.translate_queries:
+            translator = QueryTranslator(client, self.settings.model)
+        return self.retriever.retrieve(question, k or self.settings.top_k, translator)
 
-    def ask(self, question: str) -> Answer:
-        if self.client is None:
+    def ask(self, question: str, client: Any = None) -> Answer:
+        """Answer with `client` if given (e.g. a visitor's own key), else the default one."""
+        api = client or self.client
+        if api is None:
             raise RuntimeError("No Anthropic client configured")
         return answer_question(
-            self.client,
+            api,
             question,
-            self.retrieve(question),
+            # client=None keeps the default translator (and its cache).
+            self.retrieve(question, client=client),
             model=self.settings.model,
             effort=self.settings.effort,
         )

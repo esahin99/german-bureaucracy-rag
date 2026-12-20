@@ -1,26 +1,42 @@
 # Deploying the demo on Streamlit Community Cloud
 
-Free hosting that deploys straight from this GitHub repo. On first start the app
-downloads the official sources and builds its index (about a minute).
+Free hosting that deploys straight from this GitHub repo. The hosted app needs **no API
+key** and costs nothing to run:
 
-1. **Cap your API spend.** At [platform.claude.com](https://platform.claude.com) →
-   Settings → Limits, set a monthly spend limit (e.g. $5). Consider a separate API key
-   just for the demo so you can revoke it on its own.
-2. Go to [share.streamlit.io](https://share.streamlit.io), sign in with GitHub, and click
+- The example questions show saved answers from `data/demo_answers.json`.
+- Visitors who want to ask their own question paste their own Anthropic API key in the
+  sidebar. It stays in their browser session and is never stored or logged.
+- The app never uses a server-side `ANTHROPIC_API_KEY`, even if one is set.
+
+## 1. Generate the saved answers (once, on your machine)
+
+With the index built locally (see the README's Quick start) and your key in `.env`:
+
+```bash
+python scripts/generate_demo_answers.py   # 12 questions, about $0.50 in total
+git add data/demo_answers.json
+git commit -m "Add saved demo answers"
+git push
+```
+
+Run it again whenever the sources or the prompt change. `--missing` only answers the
+questions that aren't saved yet. The questions themselves are in
+`src/bureaucracy_rag/demo.py` (`DEMO_QUESTIONS`).
+
+## 2. Deploy
+
+1. Go to [share.streamlit.io](https://share.streamlit.io), sign in with GitHub, and click
    **Create app** → **Deploy a public app from GitHub**.
-3. Repository `esahin99/german-bureaucracy-rag`, branch `main`, main file
-   `app/streamlit_app.py`. Under **Advanced settings**, choose Python 3.12 and paste into
-   **Secrets**:
-
-   ```toml
-   ANTHROPIC_API_KEY = "sk-ant-..."
-   MAX_QUESTIONS_PER_SESSION = "5"
-   MAX_QUESTIONS_PER_DAY = "100"
-   ```
-
-4. Click **Deploy**. Copy the app URL into the README's demo section.
+2. Repository `esahin99/german-bureaucracy-rag`, branch `main`, main file
+   `app/streamlit_app.py`. Under **Advanced settings**, choose Python 3.12. No secrets
+   are needed. If an older deployment has `ANTHROPIC_API_KEY` in its secrets, delete it.
+3. Click **Deploy**.
 
 Live: https://esahin99-german-bureaucracy-rag-appstreamlit-app-ku4rhj.streamlit.app/
+
+The search index is only built when a visitor with a key asks their first own question
+(the app downloads the official sources and indexes them, about a minute). Example
+questions don't need it.
 
 If the app crashes with an out-of-memory error, add `RERANKER = "none"` to the secrets:
 the demo then runs without the reranker model (about 0.5 GB less memory).

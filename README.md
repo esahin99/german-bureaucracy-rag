@@ -12,7 +12,8 @@ cited back to the exact passage it came from.
 > Example: *"Adres kaydı (Anmeldung) için hangi belgeler gerekli?"* → an answer in Turkish,
 > citing the official registration pages and quoting the line about the Wohnungsgeberbestätigung.
 
-**[Try the live demo →](https://esahin99-german-bureaucracy-rag-appstreamlit-app-ku4rhj.streamlit.app/)** (5 questions per visitor)
+**[Try the live demo →](https://esahin99-german-bureaucracy-rag-appstreamlit-app-ku4rhj.streamlit.app/)**
+(12 example questions with saved answers are free; to ask your own, paste your own Anthropic API key)
 
 General information only, not legal or tax advice.
 
@@ -54,7 +55,7 @@ like a production one:
 - **Hybrid search:** BM25 keyword search and vector search merged with reciprocal rank fusion, plus optional cross-encoder reranking
 - **Verifiable citations:** Claude's API-level citations return the exact quoted passage for each claim
 - **Measured, not guessed:** a 35-question bilingual eval set scored on whether the retrieved passage actually contains the answer, with every retrieval setup compared in one table
-- **Built to run unattended:** auto-indexing on first start, answer caching and per-visitor limits for the hosted demo, tests and CI that need no API key
+- **Built to run unattended:** auto-indexing on first start, a hosted demo that costs nothing to run (saved example answers, bring-your-own-key for new questions), tests and CI that need no API key
 
 ## Results
 
@@ -145,9 +146,13 @@ the top 6" is nearly always true. Each eval question instead lists an evidence p
 (e.g. "14 days") and a hit only counts if a retrieved passage contains it. Questions whose
 evidence isn't in the indexed corpus are reported and skipped rather than silently failing.
 
-**Cost control.** One answer costs about $0.04. The hosted demo caches answers (repeat
-questions are free), limits questions per visitor and per day, and the API key has a spend
-cap on the provider side.
+**A public demo that costs nothing to run.** One answer costs about $0.04, and a public
+demo with the owner's API key behind it is an open bill. So the hosted app holds no key at
+all. The example questions show answers that the full pipeline generated once
+(`scripts/generate_demo_answers.py` → `data/demo_answers.json`), with the same citations
+and retrieved passages as a live answer. To ask something new, a visitor pastes their own
+API key: it lives only in their browser session, is never stored or logged, and their
+answers are cached per session so one visitor's questions never show up for another.
 
 **Validate what you ingest.** The first experiment run could only score 16 of 34
 questions. The cause: several official pages had served a bot-protection CAPTCHA to the
@@ -171,6 +176,7 @@ cp .env.example .env      # then paste your Anthropic API key into .env
 python scripts/download_sources.py         # fetch the official pages into data/raw/
 bureaucracy-rag ingest --rebuild           # chunk, embed and index them
 bureaucracy-rag ask "How long do I have to register my address after moving?"
+python scripts/generate_demo_answers.py    # optional: refresh the saved example answers
 python -m streamlit run app/streamlit_app.py   # web demo
 ```
 
@@ -210,8 +216,8 @@ pytest -q        # no network, no API key: hashing embedder, in-memory store, fa
 Environment variables (see `.env.example`): `RETRIEVAL_MODE` (`dense`, `bm25` or `hybrid`),
 `RERANKER` (a cross-encoder model name, or `none`), `TRANSLATE_QUERIES` (`true`/`false`), `RAG_MODEL` (default
 `claude-opus-5-5`), `RAG_EFFORT` (default `medium`), `EMBED_MODEL`, `CHROMA_DIR`, `TOP_K`,
-`CHUNK_SIZE`, `CHUNK_OVERLAP`. Hosted demo limits: `MAX_QUESTIONS_PER_SESSION`,
-`MAX_QUESTIONS_PER_DAY`. Deployment steps: [docs/DEPLOY.md](docs/DEPLOY.md).
+`CHUNK_SIZE`, `CHUNK_OVERLAP`. The web app ignores `ANTHROPIC_API_KEY` and only uses a
+key the visitor enters. Deployment steps: [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Data and licence
 

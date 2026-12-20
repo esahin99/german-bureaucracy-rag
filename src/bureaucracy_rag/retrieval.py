@@ -78,9 +78,13 @@ class Retriever:
         keyword = [r.chunk for r in self._keyword(query, n)]
         return reciprocal_rank_fusion([dense, keyword], n)
 
-    def retrieve(self, question: str, k: int) -> list[RetrievedChunk]:
+    def retrieve(
+        self, question: str, k: int, translator: Callable[[str], str] | None = None
+    ) -> list[RetrievedChunk]:
+        """Top-k passages. `translator` overrides the one given at construction."""
         n = max(k, self.candidates) if self.reranker or self.mode == "hybrid" else k
-        translated = self.translator(question) if self.translator else question
+        translator = translator or self.translator
+        translated = translator(question) if translator else question
         if translated != question:
             # Search with both the original and the English question, then merge.
             n = max(n, self.candidates)
