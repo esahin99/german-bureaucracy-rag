@@ -6,7 +6,7 @@
     "rerank": false,
     "chunks": 105,
     "questions": 35,
-    "ms_per_query": 17.5,
+    "ms_per_query": 8.8,
     "hit@1": 0.486,
     "hit@3": 0.743,
     "hit@6": 0.857,
@@ -32,7 +32,7 @@
     "rerank": false,
     "chunks": 244,
     "questions": 35,
-    "ms_per_query": 8.6,
+    "ms_per_query": 9.1,
     "hit@1": 0.629,
     "hit@3": 0.686,
     "hit@6": 0.8,
@@ -96,7 +96,7 @@
     "rerank": false,
     "chunks": 105,
     "questions": 35,
-    "ms_per_query": 9.7,
+    "ms_per_query": 8.8,
     "hit@1": 0.457,
     "hit@3": 0.686,
     "hit@6": 0.829,
@@ -124,7 +124,7 @@
     "rerank": false,
     "chunks": 244,
     "questions": 35,
-    "ms_per_query": 8.9,
+    "ms_per_query": 9.8,
     "hit@1": 0.486,
     "hit@3": 0.629,
     "hit@6": 0.771,
@@ -154,7 +154,7 @@
     "rerank": true,
     "chunks": 105,
     "questions": 35,
-    "ms_per_query": 202.4,
+    "ms_per_query": 204.8,
     "hit@1": 0.686,
     "hit@3": 0.886,
     "hit@6": 0.971,
@@ -187,6 +187,63 @@
       "anm-01-tr",
       "anm-02",
       "tax-03-tr"
+    ]
+  },
+  {
+    "setup": "Vector + reranker, larger embeddings (e5-base)",
+    "mode": "dense",
+    "chunk_size": 1200,
+    "rerank": true,
+    "chunks": 105,
+    "questions": 35,
+    "ms_per_query": 220.1,
+    "hit@1": 0.657,
+    "hit@3": 0.886,
+    "hit@6": 0.971,
+    "mrr": 0.79,
+    "hit@3_en": 0.955,
+    "hit@3_tr": 0.769,
+    "misses": [
+      "bc-01-tr",
+      "anm-01-tr",
+      "anm-02",
+      "tax-03-tr"
+    ]
+  },
+  {
+    "setup": "Vector + reranker + query translation",
+    "mode": "dense",
+    "chunk_size": 1200,
+    "rerank": true,
+    "chunks": 105,
+    "questions": 35,
+    "ms_per_query": 662.7,
+    "hit@1": 0.743,
+    "hit@3": 0.971,
+    "hit@6": 1.0,
+    "mrr": 0.858,
+    "hit@3_en": 0.955,
+    "hit@3_tr": 1.0,
+    "misses": [
+      "anm-02"
+    ]
+  },
+  {
+    "setup": "Hybrid + reranker + query translation",
+    "mode": "hybrid",
+    "chunk_size": 1200,
+    "rerank": true,
+    "chunks": 105,
+    "questions": 35,
+    "ms_per_query": 204.6,
+    "hit@1": 0.743,
+    "hit@3": 0.971,
+    "hit@6": 1.0,
+    "mrr": 0.86,
+    "hit@3_en": 0.955,
+    "hit@3_tr": 1.0,
+    "misses": [
+      "anm-02"
     ]
   }
 ]
