@@ -14,6 +14,10 @@ cited back to the exact passage it came from.
 
 **[Try the live demo →](https://esahin99-german-bureaucracy-rag-appstreamlit-app-ku4rhj.streamlit.app/)** (5 questions per visitor)
 
+**Also available as a free agent skill:** [German Bureaucracy Helper on Agensi](https://www.agensi.io/skills/german-bureaucracy-helper)
+covers the same topics inside your own AI agent, with no API key or setup. It is a separate, simpler
+version: the agent reads bundled German law texts and summaries instead of running this RAG pipeline.
+
 General information only, not legal or tax advice.
 
 ## Demo
